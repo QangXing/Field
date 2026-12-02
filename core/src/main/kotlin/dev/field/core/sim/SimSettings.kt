@@ -32,4 +32,13 @@ data class SimSettings(
     val speed: Double = 1.0,
     val collisions: Boolean = true,
     val gridSnap: Double = 0.5,
-)
+) {
+    companion object {
+        /**
+         * Upper bound for [subSteps]. Each simulation step runs this many fixed
+         * sub-iterations, so an arbitrarily large imported value would turn
+         * [dev.field.core.sim.SimulationEngine.step] into a near-infinite loop.
+         */
+        const val MAX_SUBSTEPS: Int = 4
+    }
+}

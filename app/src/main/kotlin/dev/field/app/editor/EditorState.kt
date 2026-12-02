@@ -418,12 +418,19 @@ class EditorState(initial: Scene = Defaults.demoScene()) {
                 toast(candidates.firstOrNull()?.let { validateBody(it) } ?: "无法放置")
                 return 0
             }
-            bodies.addAll(valid)
-            selectedBodyId = valid.last().id
+            // Validation runs against the current list, so cap the batch here or
+            // a single drag can push the world past MAX_BODIES.
+            val accepted = valid.take((MAX_BODIES - bodies.size).coerceAtLeast(0))
+            if (accepted.isEmpty()) {
+                toast("已达到物体上限（$MAX_BODIES）")
+                return 0
+            }
+            bodies.addAll(accepted)
+            selectedBodyId = accepted.last().id
             selectedId = null
             markDirty()
-            if (valid.size > 1) toast("已放置 ${valid.size} 个物体")
-            return valid.size
+            if (accepted.size > 1) toast("已放置 ${accepted.size} 个物体")
+            return accepted.size
         }
         val candidates = positions.mapNotNull { makeSource(active, it) }
         if (candidates.isEmpty()) return 0
@@ -432,14 +439,19 @@ class EditorState(initial: Scene = Defaults.demoScene()) {
             toast(validate(candidates.first()) ?: "无法放置")
             return 0
         }
+        val accepted = valid.take((MAX_SOURCES - sources.size).coerceAtLeast(0))
+        if (accepted.isEmpty()) {
+            toast("已达到场源上限（$MAX_SOURCES）")
+            return 0
+        }
         pushUndo()
-        sources.addAll(valid)
-        selectedId = valid.last().id
+        sources.addAll(accepted)
+        selectedId = accepted.last().id
         selectedBodyId = null
         rebuildEngine()
         markDirty()
-        if (valid.size > 1) toast("已放置 ${valid.size} 个场单元")
-        return valid.size
+        if (accepted.size > 1) toast("已放置 ${accepted.size} 个场单元")
+        return accepted.size
     }
 
     fun eraseAt(point: Vec2, recordUndo: Boolean = true): Int {
@@ -742,7 +754,7 @@ class EditorState(initial: Scene = Defaults.demoScene()) {
         size: Double,
         spreadDegrees: Double,
     ) {
-        val allowed = count.coerceIn(0, MAX_BODIES - bodies.size)
+        val allowed = count.coerceIn(0, (MAX_BODIES - bodies.size).coerceAtLeast(0))
         if (allowed <= 0) {
             toast("物体数量已达上限（$MAX_BODIES）")
             return

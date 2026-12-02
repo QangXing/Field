@@ -222,6 +222,24 @@ class SimulationEngineTest {
         assertEquals(60.0, engine.probes[0].velocity.length, 1e-9)
     }
 
+    @Test(timeout = 5_000)
+    fun excessiveSubStepsAreClamped() {
+        // An imported scene could carry an arbitrary Int; stepping must not hang.
+        val engine = SimulationEngine(
+            field = FieldModel(emptyList()),
+            bounds = Aabb(-10.0, -10.0, 10.0, 10.0),
+            settings = SimSettings(
+                fixedDt = 1.0 / 60.0,
+                subSteps = Int.MAX_VALUE,
+                collisions = false,
+            ),
+            probes = mutableListOf(Probe(1, Vec2.ZERO, Vec2(1.0, 0.0))),
+        )
+        engine.step()
+
+        assertEquals(1.0 / 60.0, engine.probes[0].position.x, 1e-9)
+    }
+
     @Test
     fun launchCreatesRequestedProbes() {
         val engine = SimulationEngine(
