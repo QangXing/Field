@@ -12,6 +12,7 @@ import dev.field.core.math.Aabb
 import dev.field.core.math.Vec2
 import dev.field.core.sim.BodyDef
 import dev.field.core.sim.ProbeDef
+import dev.field.core.sim.SimSettings
 
 object SceneValidator {
     private const val MAX_SOURCES = 200
@@ -106,6 +107,8 @@ object SceneValidator {
         }
         if (scene.settings.subSteps < 1) {
             errors.add(SceneError("settings.subSteps", "必须至少为 1"))
+        } else if (scene.settings.subSteps > SimSettings.MAX_SUB_STEPS) {
+            errors.add(SceneError("settings.subSteps", "不得超过 ${SimSettings.MAX_SUB_STEPS}"))
         }
     }
 

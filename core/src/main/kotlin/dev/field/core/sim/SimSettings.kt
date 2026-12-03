@@ -32,4 +32,13 @@ data class SimSettings(
     val speed: Double = 1.0,
     val collisions: Boolean = true,
     val gridSnap: Double = 0.5,
-)
+) {
+    companion object {
+        /**
+         * Hard ceiling for [subSteps]. The UI only exposes 1–4; the ceiling keeps an
+         * imported scene from turning [dev.field.core.sim.SimulationEngine.step] into a
+         * multi-billion-iteration busy loop on the main thread.
+         */
+        const val MAX_SUB_STEPS: Int = 64
+    }
+}

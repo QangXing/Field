@@ -46,7 +46,7 @@ class SimulationEngine(
             return StepStats(System.nanoTime() - started, 0, probes.size)
         }
 
-        val steps = settings.subSteps.coerceAtLeast(1)
+        val steps = settings.subSteps.coerceIn(1, SimSettings.MAX_SUB_STEPS)
         val h = dt / steps
         var contacts = 0
 

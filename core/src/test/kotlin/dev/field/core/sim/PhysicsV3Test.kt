@@ -152,4 +152,25 @@ class PhysicsV3Test {
         engine.step()
         assertEquals(SimulationEngine.BODY_MAX_SPEED, engine.bodies[0].velocity.length, 1e-9)
     }
+
+    @Test
+    fun excessiveSubStepsAreClamped() {
+        fun runOnce(subSteps: Int): Vec2 {
+            val engine = SimulationEngine(
+                field = FieldModel(
+                    listOf(ForceZone(1, Vec2(-5.0, -5.0), Vec2(5.0, 5.0), Vec2(1.0, 0.0))),
+                ),
+                bounds = Aabb(-10.0, -10.0, 10.0, 10.0),
+                settings = SimSettings(fixedDt = 0.01, subSteps = subSteps, collisions = false),
+                probes = mutableListOf(Probe(1, Vec2.ZERO, Vec2.ZERO)),
+            )
+            engine.step()
+            return engine.probes[0].position
+        }
+
+        val clamped = runOnce(SimSettings.MAX_SUB_STEPS)
+        val oversized = runOnce(SimSettings.MAX_SUB_STEPS * 4)
+        assertEquals(clamped.x, oversized.x, 1e-15)
+        assertEquals(clamped.y, oversized.y, 1e-15)
+    }
 }
