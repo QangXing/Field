@@ -15,6 +15,7 @@ import dev.field.core.sim.ProbeDef
 import dev.field.core.sim.SimSettings
 import dev.field.core.viz.HeatmapMode
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -184,6 +185,22 @@ class SceneCodecTest {
             SceneValidator.validate(nonFinite)
                 .any { it.path == "sources[0].position" },
         )
+    }
+
+    @Test
+    fun validatorRejectsRunawaySubStepCount() {
+        // SimulationEngine.step repeats once per sub-step, so an imported scene with a
+        // huge count would turn a single frame into a multi-billion-iteration busy loop.
+        val scene = validScene().copy(settings = validScene().settings.copy(subSteps = 1_000_000))
+
+        assertTrue(SceneValidator.validate(scene).any { it.path == "settings.subSteps" })
+    }
+
+    @Test
+    fun validatorAcceptsMaximumSubStepCount() {
+        val scene = validScene().copy(settings = validScene().settings.copy(subSteps = 4))
+
+        assertFalse(SceneValidator.validate(scene).any { it.path == "settings.subSteps" })
     }
 
     @Test

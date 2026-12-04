@@ -19,6 +19,8 @@ object SceneValidator {
     private const val MAX_BODIES = 300
     private const val MIN_WORLD_SIDE = 1.0
     private const val MAX_WORLD_SIDE = 200.0
+    private const val MIN_SUB_STEPS = 1
+    private const val MAX_SUB_STEPS = 4
     private const val MIN_ZONE_SIDE = 1.0
     private const val MAX_ZONE_SIDE = 20.0
     private const val MIN_EXTENT = 0.5
@@ -104,8 +106,12 @@ object SceneValidator {
         if (!(scene.settings.fixedDt > 0.0)) {
             errors.add(SceneError("settings.fixedDt", "必须为正数"))
         }
-        if (scene.settings.subSteps < 1) {
-            errors.add(SceneError("settings.subSteps", "必须至少为 1"))
+        if (scene.settings.subSteps < MIN_SUB_STEPS) {
+            errors.add(SceneError("settings.subSteps", "必须至少为 $MIN_SUB_STEPS"))
+        } else if (scene.settings.subSteps > MAX_SUB_STEPS) {
+            // An unbounded sub-step count turns each frame into a busy loop
+            // (SimulationEngine.step repeats once per sub-step), freezing the UI.
+            errors.add(SceneError("settings.subSteps", "不得超过 $MAX_SUB_STEPS"))
         }
     }
 
