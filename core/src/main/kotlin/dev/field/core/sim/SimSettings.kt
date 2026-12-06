@@ -32,4 +32,9 @@ data class SimSettings(
     val speed: Double = 1.0,
     val collisions: Boolean = true,
     val gridSnap: Double = 0.5,
-)
+) {
+    companion object {
+        /** Upper bound so imported/legacy scenes cannot make [SimulationEngine.step] busy-loop. */
+        const val MAX_SUBSTEPS: Int = 64
+    }
+}

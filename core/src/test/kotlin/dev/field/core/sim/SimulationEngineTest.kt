@@ -223,6 +223,26 @@ class SimulationEngineTest {
     }
 
     @Test
+    fun excessiveSubStepsAreClampedToSupportedMaximum() {
+        fun build(subSteps: Int): SimulationEngine = SimulationEngine(
+            field = FieldModel(emptyList()),
+            bounds = Aabb(-100.0, -100.0, 100.0, 100.0),
+            settings = SimSettings(fixedDt = 1.0 / 60.0, subSteps = subSteps, collisions = false),
+            probes = mutableListOf(Probe(1, Vec2.ZERO, Vec2(1.0, 0.5))),
+        )
+
+        val normal = build(SimSettings.MAX_SUBSTEPS)
+        val excessive = build(Int.MAX_VALUE)
+        repeat(3) {
+            normal.step()
+            excessive.step()
+        }
+
+        assertEquals(normal.probes[0].position.x, excessive.probes[0].position.x, 1e-12)
+        assertEquals(normal.probes[0].position.y, excessive.probes[0].position.y, 1e-12)
+    }
+
+    @Test
     fun launchCreatesRequestedProbes() {
         val engine = SimulationEngine(
             field = FieldModel(emptyList()),

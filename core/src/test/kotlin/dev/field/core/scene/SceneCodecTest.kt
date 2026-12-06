@@ -126,6 +126,19 @@ class SceneCodecTest {
     }
 
     @Test
+    fun validatorRejectsExcessiveSubSteps() {
+        val scene = validScene().copy(
+            settings = validScene().settings.copy(subSteps = SimSettings.MAX_SUBSTEPS + 1),
+        )
+        val result = codec.decode(codec.encode(scene))
+
+        assertTrue(result is SceneParseResult.Err)
+        assertTrue(
+            (result as SceneParseResult.Err).errors.any { it.path == "settings.subSteps" },
+        )
+    }
+
+    @Test
     fun validatorReportsFieldLevelZoneError() {
         val scene = validScene(
             sources = listOf(GravityZone(1, Vec2(0.0, 0.0), Vec2(-1.0, 2.0), Vec2(0.0, -3.0))),
