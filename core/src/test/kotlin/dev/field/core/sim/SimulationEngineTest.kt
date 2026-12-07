@@ -222,6 +222,18 @@ class SimulationEngineTest {
         assertEquals(60.0, engine.probes[0].velocity.length, 1e-9)
     }
 
+    @Test(timeout = 5_000)
+    fun hugeSubStepsDoesNotBusyLoop() {
+        val engine = SimulationEngine(
+            field = FieldModel(emptyList()),
+            bounds = Aabb(-10.0, -10.0, 10.0, 10.0),
+            settings = SimSettings(subSteps = Int.MAX_VALUE, collisions = false),
+        )
+        engine.step()
+
+        assertEquals(1.0 / 60.0, engine.time, 1e-12)
+    }
+
     @Test
     fun launchCreatesRequestedProbes() {
         val engine = SimulationEngine(

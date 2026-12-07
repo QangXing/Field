@@ -146,6 +146,24 @@ class SceneCodecTest {
     }
 
     @Test
+    fun validatorRejectsOutOfRangeSubSteps() {
+        val huge = validScene().copy(settings = SimSettings(subSteps = Int.MAX_VALUE))
+        assertTrue(
+            SceneValidator.validate(huge)
+                .any { it.path == "settings.subSteps" },
+        )
+
+        val zero = validScene().copy(settings = SimSettings(subSteps = 0))
+        assertTrue(
+            SceneValidator.validate(zero)
+                .any { it.path == "settings.subSteps" },
+        )
+
+        val upperBound = validScene().copy(settings = SimSettings(subSteps = SimSettings.MAX_SUBSTEPS))
+        assertTrue(SceneValidator.validate(upperBound).isEmpty())
+    }
+
+    @Test
     fun validatorRejectsZeroChargeAndDuplicateIds() {
         val zeroCharge = validScene(
             sources = listOf(PointCharge(1, Vec2.ZERO, 0.0)),
