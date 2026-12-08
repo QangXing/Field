@@ -32,4 +32,10 @@ data class SimSettings(
     val speed: Double = 1.0,
     val collisions: Boolean = true,
     val gridSnap: Double = 0.5,
-)
+) {
+    companion object {
+        /** Documented range of the fixed-step sub-step count (DESIGN appendix B: 1..4). */
+        const val MIN_SUBSTEPS: Int = 1
+        const val MAX_SUBSTEPS: Int = 4
+    }
+}

@@ -413,7 +413,9 @@ class EditorState(initial: Scene = Defaults.demoScene()) {
         val positions = linePositions(from, to)
         if (active.isBody) {
             val candidates = positions.mapNotNull { makeBody(active, it) }
-            val valid = candidates.filter { validateBody(it) == null }
+            val valid = candidates
+                .filter { validateBody(it) == null }
+                .take((MAX_BODIES - bodies.size).coerceAtLeast(0))
             if (valid.isEmpty()) {
                 toast(candidates.firstOrNull()?.let { validateBody(it) } ?: "无法放置")
                 return 0
@@ -427,7 +429,9 @@ class EditorState(initial: Scene = Defaults.demoScene()) {
         }
         val candidates = positions.mapNotNull { makeSource(active, it) }
         if (candidates.isEmpty()) return 0
-        val valid = candidates.filter { validate(it) == null }
+        val valid = candidates
+            .filter { validate(it) == null }
+            .take((MAX_SOURCES - sources.size).coerceAtLeast(0))
         if (valid.isEmpty()) {
             toast(validate(candidates.first()) ?: "无法放置")
             return 0
@@ -715,7 +719,7 @@ class EditorState(initial: Scene = Defaults.demoScene()) {
         direction: Vec2 = Vec2(1.0, 0.0),
     ) {
         val origin = bounds.center
-        val allowed = count.coerceIn(0, MAX_PROBES - engine.probes.size)
+        val allowed = count.coerceIn(0, (MAX_PROBES - engine.probes.size).coerceAtLeast(0))
         if (allowed <= 0) {
             toast("探针数量已达上限（$MAX_PROBES）")
             return
@@ -742,7 +746,7 @@ class EditorState(initial: Scene = Defaults.demoScene()) {
         size: Double,
         spreadDegrees: Double,
     ) {
-        val allowed = count.coerceIn(0, MAX_BODIES - bodies.size)
+        val allowed = count.coerceIn(0, (MAX_BODIES - bodies.size).coerceAtLeast(0))
         if (allowed <= 0) {
             toast("物体数量已达上限（$MAX_BODIES）")
             return

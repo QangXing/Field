@@ -187,6 +187,20 @@ class SceneCodecTest {
     }
 
     @Test
+    fun validatorRejectsOutOfRangeSubSteps() {
+        listOf(0, 5, 1_000_000).forEach { subSteps ->
+            val scene = validScene().copy(settings = SimSettings(subSteps = subSteps))
+            assertTrue(
+                "subSteps=$subSteps 应被拒绝",
+                SceneValidator.validate(scene).any { it.path == "settings.subSteps" },
+            )
+        }
+
+        val accepted = validScene().copy(settings = SimSettings(subSteps = SimSettings.MAX_SUBSTEPS))
+        assertTrue(SceneValidator.validate(accepted).isEmpty())
+    }
+
+    @Test
     fun toEngineBuildsMatchingEngine() {
         val scene = validScene(
             sources = listOf(

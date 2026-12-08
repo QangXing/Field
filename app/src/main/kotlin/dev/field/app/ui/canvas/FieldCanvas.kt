@@ -801,13 +801,18 @@ private fun DrawScope.drawArrowLayer(
 ) {
     if (layer.samples.isEmpty() || layer.maxMagnitude <= 0.0) return
     val cell = min(bounds.width, bounds.height) / 20.0
+    // At very small world/zoom combinations (tiny imported bounds or a small camera
+    // zoom) the 4 px minimum would exceed the on-screen cell size and make
+    // coerceIn throw on an empty range; just skip the arrows then.
+    val maxLength = cell.toFloat() * zoom
+    if (maxLength < 4f) return
     val logMax = Math.log1p(layer.maxMagnitude)
 
     for (sample in layer.samples) {
         val length = sqrt(sample.vx * sample.vx + sample.vy * sample.vy)
         if (length < 1e-9) continue
         val strength = (Math.log1p(length) / logMax).coerceIn(0.0, 1.0)
-        val pixelLength = (strength * cell * zoom * 0.55).toFloat().coerceIn(4f, cell.toFloat() * zoom)
+        val pixelLength = (strength * cell * zoom * 0.55).toFloat().coerceIn(4f, maxLength)
         val dirX = (sample.vx / length).toFloat()
         val dirY = -(sample.vy / length).toFloat()
         val center = Offset(sx(sample.x), sy(sample.y))

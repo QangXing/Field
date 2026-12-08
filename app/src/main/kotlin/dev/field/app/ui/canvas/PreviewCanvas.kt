@@ -369,13 +369,16 @@ private fun DrawScope.drawPreviewArrows(
     val maxMagnitude = arrows.maxOf { it.sample.magnitude }
     if (maxMagnitude <= 0.0) return
     val cell = min(bounds.width, bounds.height) / 16.0
+    val maxLength = cell.toFloat() * zoom
+    // Avoid an empty coerceIn range for tiny scenes / small camera zooms.
+    if (maxLength < 3f) return
     val logMax = Math.log1p(maxMagnitude)
     for (arrow in arrows) {
         val sample = arrow.sample
         val length = kotlin.math.sqrt(sample.vx * sample.vx + sample.vy * sample.vy)
         if (length < 1e-9) continue
         val strength = (Math.log1p(length) / logMax).coerceIn(0.0, 1.0)
-        val pixelLength = (strength * cell * zoom * 0.5).toFloat().coerceIn(3f, cell.toFloat() * zoom)
+        val pixelLength = (strength * cell * zoom * 0.5).toFloat().coerceIn(3f, maxLength)
         val dirX = (sample.vx / length).toFloat()
         val dirY = -(sample.vy / length).toFloat()
         val c = Offset(sx(sample.x), sy(sample.y))

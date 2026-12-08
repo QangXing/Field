@@ -223,6 +223,20 @@ class SimulationEngineTest {
     }
 
     @Test
+    fun excessiveSubStepsAreClampedInsteadOfBusyLooping() {
+        val engine = SimulationEngine(
+            field = FieldModel(emptyList()),
+            bounds = Aabb(-10.0, -10.0, 10.0, 10.0),
+            settings = SimSettings(fixedDt = 0.1, subSteps = Int.MAX_VALUE, collisions = false),
+            probes = mutableListOf(Probe(1, Vec2.ZERO, Vec2(1.0, 0.0))),
+        )
+        engine.step()
+
+        // 子步数被钳制到文档上限后，本帧结果与正常积分一致，且不会忙等。
+        assertEquals(0.1, engine.probes[0].position.x, 1e-9)
+    }
+
+    @Test
     fun launchCreatesRequestedProbes() {
         val engine = SimulationEngine(
             field = FieldModel(emptyList()),
