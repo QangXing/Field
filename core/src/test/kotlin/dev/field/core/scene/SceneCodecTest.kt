@@ -146,6 +146,15 @@ class SceneCodecTest {
     }
 
     @Test
+    fun validatorRejectsUnboundedSubSteps() {
+        // Imported scenes must not be able to turn the fixed-step loop into a hang.
+        val base = validScene()
+        val scene = base.copy(settings = base.settings.copy(subSteps = 1_000_000_000))
+        val errors = SceneValidator.validate(scene)
+        assertTrue(errors.any { it.path == "settings.subSteps" && it.message.contains("1..4") })
+    }
+
+    @Test
     fun validatorRejectsZeroChargeAndDuplicateIds() {
         val zeroCharge = validScene(
             sources = listOf(PointCharge(1, Vec2.ZERO, 0.0)),

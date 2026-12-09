@@ -23,6 +23,7 @@ object SceneValidator {
     private const val MAX_ZONE_SIDE = 20.0
     private const val MIN_EXTENT = 0.5
     private const val MAX_EXTENT = 20.0
+    private const val MAX_SUBSTEPS = 4
 
     fun validate(scene: Scene): List<SceneError> {
         val errors = ArrayList<SceneError>()
@@ -104,8 +105,8 @@ object SceneValidator {
         if (!(scene.settings.fixedDt > 0.0)) {
             errors.add(SceneError("settings.fixedDt", "必须为正数"))
         }
-        if (scene.settings.subSteps < 1) {
-            errors.add(SceneError("settings.subSteps", "必须至少为 1"))
+        if (scene.settings.subSteps < 1 || scene.settings.subSteps > MAX_SUBSTEPS) {
+            errors.add(SceneError("settings.subSteps", "必须在 1..$MAX_SUBSTEPS 之间"))
         }
     }
 
