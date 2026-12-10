@@ -187,6 +187,30 @@ class SceneCodecTest {
     }
 
     @Test
+    fun validatorRejectsExcessiveSubSteps() {
+        val base = validScene()
+        val scene = base.copy(settings = base.settings.copy(subSteps = Int.MAX_VALUE))
+
+        val errors = SceneValidator.validate(scene)
+        assertTrue(errors.any { it.path == "settings.subSteps" })
+
+        val decoded = codec.decode(codec.encode(scene))
+        assertTrue(decoded is SceneParseResult.Err)
+    }
+
+    @Test
+    fun validatorAcceptsDocumentedSubStepRange() {
+        val base = validScene()
+        for (steps in 1..4) {
+            val scene = base.copy(settings = base.settings.copy(subSteps = steps))
+            assertTrue(
+                "subSteps=$steps 应被接受",
+                SceneValidator.validate(scene).none { it.path == "settings.subSteps" },
+            )
+        }
+    }
+
+    @Test
     fun toEngineBuildsMatchingEngine() {
         val scene = validScene(
             sources = listOf(
