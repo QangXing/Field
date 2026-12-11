@@ -193,6 +193,19 @@ class SimulationEngineTest {
         assertTrue(probe.velocity.y > 0.0)
     }
 
+    @Test(timeout = 3_000)
+    fun subStepsAreClampedToAvoidUnboundedLoops() {
+        val engine = SimulationEngine(
+            field = FieldModel(emptyList()),
+            bounds = Aabb(-10.0, -10.0, 10.0, 10.0),
+            settings = SimSettings(fixedDt = 1.0 / 60.0, subSteps = Int.MAX_VALUE, collisions = false),
+            probes = mutableListOf(Probe(1, Vec2.ZERO, Vec2(1.0, 0.0))),
+        )
+        engine.step()
+
+        assertEquals(1.0 / 60.0, engine.probes[0].position.x, 1e-9)
+    }
+
     @Test
     fun nonFiniteStateFreezesProbe() {
         val engine = SimulationEngine(

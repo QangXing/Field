@@ -30,7 +30,7 @@ class SaveRepository(private val context: Context) {
         ?: emptyList()
 
     fun save(scene: Scene): Result<File> = runCatching {
-        val file = File(dir, safeName(scene.name) + SCENE_SUFFIX)
+        val file = targetFile(scene.name)
         file.writeText(codec.encode(scene))
         file
     }
@@ -55,7 +55,10 @@ class SaveRepository(private val context: Context) {
     /** Renames a save (both the scene name and the backing file). */
     fun rename(file: File, newName: String): Result<File> = runCatching {
         val scene = load(file).getOrThrow()
-        val target = File(dir, safeName(newName) + SCENE_SUFFIX)
+        val target = targetFile(newName)
+        if (target.absolutePath != file.absolutePath && target.exists()) {
+            error("已存在同名存档：${target.name.removeSuffix(SCENE_SUFFIX)}")
+        }
         target.writeText(codec.encode(scene.copy(name = newName.trim().ifEmpty { "未命名世界" })))
         if (target.absolutePath != file.absolutePath) {
             file.delete()
@@ -104,6 +107,19 @@ class SaveRepository(private val context: Context) {
             if (ch.isLetterOrDigit() || ch == '-' || ch == '_' || ch == ' ') ch else '_'
         }.joinToString("")
         return cleaned.take(40).ifEmpty { "未命名世界" }
+    }
+
+    /**
+     * Resolves a user-visible name to its backing file. The autosave slot is
+     * reserved: writing a normal save there would hide it from the list and let
+     * the next autosave overwrite it.
+     */
+    private fun targetFile(name: String): File {
+        val file = File(dir, safeName(name) + SCENE_SUFFIX)
+        if (file.name == AUTOSAVE_NAME) {
+            error("该名称已被自动存档占用，请换一个名称")
+        }
+        return file
     }
 
     companion object {

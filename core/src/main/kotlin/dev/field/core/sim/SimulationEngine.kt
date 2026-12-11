@@ -46,7 +46,7 @@ class SimulationEngine(
             return StepStats(System.nanoTime() - started, 0, probes.size)
         }
 
-        val steps = settings.subSteps.coerceAtLeast(1)
+        val steps = settings.subSteps.coerceIn(1, MAX_SUBSTEPS)
         val h = dt / steps
         var contacts = 0
 
@@ -842,6 +842,9 @@ class SimulationEngine(
         const val OPEN_MARGIN: Double = 0.5
         const val TRAIL_MAX_POINTS: Int = 32
         const val SPATIAL_HASH_THRESHOLD: Int = 200
+
+        /** Upper bound so a hostile/legacy scene cannot turn one frame into a huge loop. */
+        const val MAX_SUBSTEPS: Int = 4
         const val COULOMB_SOFTENING: Double = 0.25
         const val COULOMB_CUTOFF: Double = 24.0
         private const val MIN_CELL_SIZE: Double = 0.1
