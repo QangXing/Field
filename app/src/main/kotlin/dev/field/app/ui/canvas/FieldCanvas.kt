@@ -807,7 +807,8 @@ private fun DrawScope.drawArrowLayer(
         val length = sqrt(sample.vx * sample.vx + sample.vy * sample.vy)
         if (length < 1e-9) continue
         val strength = (Math.log1p(length) / logMax).coerceIn(0.0, 1.0)
-        val pixelLength = (strength * cell * zoom * 0.55).toFloat().coerceIn(4f, cell.toFloat() * zoom)
+        val pixelLength = (strength * cell * zoom * 0.55).toFloat()
+            .coerceIn(4f, max(4f, cell.toFloat() * zoom))
         val dirX = (sample.vx / length).toFloat()
         val dirY = -(sample.vy / length).toFloat()
         val center = Offset(sx(sample.x), sy(sample.y))
@@ -1066,9 +1067,9 @@ private fun predictTrajectory(field: FieldModel, body: Body, seconds: Double = 1
     repeat(30) {
         field.sampleInto(p, sample)
         val qOverM = body.charge * invMass
-        val ax = qOverM * sample.electric.x + qOverM * sample.magneticBz * -v.y +
+        val ax = qOverM * sample.electric.x + qOverM * sample.magneticBz * v.y +
             sample.gravity.x + sample.uniform.x
-        val ay = qOverM * sample.electric.y + qOverM * sample.magneticBz * v.x +
+        val ay = qOverM * sample.electric.y - qOverM * sample.magneticBz * v.x +
             sample.gravity.y + sample.uniform.y
         v = Vec2(v.x + ax * h, v.y + ay * h)
         p = Vec2(p.x + v.x * h, p.y + v.y * h)
@@ -1135,9 +1136,9 @@ private fun DrawScope.drawProbes(
             val invMass = if (probe.mass > 0.0) 1.0 / probe.mass else 0.0
             val qOverM = probe.charge * invMass
             val force = Vec2(
-                qOverM * sample.electric.x + qOverM * sample.magneticBz * -probe.velocity.y +
+                qOverM * sample.electric.x + qOverM * sample.magneticBz * probe.velocity.y +
                     sample.gravity.x + sample.uniform.x,
-                qOverM * sample.electric.y + qOverM * sample.magneticBz * probe.velocity.x +
+                qOverM * sample.electric.y - qOverM * sample.magneticBz * probe.velocity.x +
                     sample.gravity.y + sample.uniform.y,
             ) * probe.mass
             if (force.length > 1e-4) {

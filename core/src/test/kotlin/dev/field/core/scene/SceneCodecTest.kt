@@ -168,6 +168,17 @@ class SceneCodecTest {
     }
 
     @Test
+    fun validatorRejectsExcessiveSubSteps() {
+        val scene = validScene().copy(
+            settings = SimSettings(fixedDt = 1.0 / 60.0, subSteps = 1_000_000),
+        )
+        assertTrue(
+            SceneValidator.validate(scene)
+                .any { it.path == "settings.subSteps" },
+        )
+    }
+
+    @Test
     fun validatorRejectsInvalidBoundsAndNonFiniteNumbers() {
         val badBounds = validScene().copy(
             world = WorldDef(Aabb(5.0, 0.0, -5.0, 10.0)),

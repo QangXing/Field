@@ -2,6 +2,7 @@ package dev.field.core.sim
 
 import dev.field.core.fields.DragRegion
 import dev.field.core.fields.FieldModel
+import dev.field.core.fields.ForceZone
 import dev.field.core.fields.GravityZone
 import dev.field.core.fields.Magnet
 import dev.field.core.fields.PointCharge
@@ -191,6 +192,44 @@ class SimulationEngineTest {
 
         assertEquals(-1.78, probe.position.y, 1e-6)
         assertTrue(probe.velocity.y > 0.0)
+    }
+
+    @Test
+    fun lorentzForceFollowsVCrossB() {
+        val engine = SimulationEngine(
+            field = FieldModel(listOf(Magnet(1, Vec2.ZERO, 2.0, 0.0, extent = 10.0))),
+            bounds = Aabb(-20.0, -20.0, 20.0, 20.0),
+            settings = SimSettings(collisions = false),
+        )
+        val probe = Probe(1, Vec2.ZERO, Vec2(1.0, 0.0))
+        val acceleration = engine.accelerationAt(probe, probe.position, probe.velocity)
+
+        // a = (q·Bz/m)·(v_y, -v_x): moving +x through +Bz (⊙, out of screen) deflects towards -y.
+        assertEquals(0.0, acceleration.x, 1e-12)
+        assertEquals(-2.0, acceleration.y, 1e-12)
+    }
+
+    @Test
+    fun excessiveSubStepsAreClampedInsteadOfBusyLooping() {
+        fun positionAfterOneStep(subSteps: Int): Vec2 {
+            val engine = SimulationEngine(
+                field = FieldModel(
+                    sources = listOf(ForceZone(1, Vec2(-50.0, -50.0), Vec2(50.0, 50.0), Vec2(3.0, 0.0))),
+                ),
+                bounds = Aabb(-60.0, -60.0, 60.0, 60.0),
+                settings = SimSettings(fixedDt = 1.0 / 60.0, subSteps = subSteps, collisions = false),
+                probes = mutableListOf(Probe(1, Vec2.ZERO, Vec2.ZERO)),
+            )
+            engine.step()
+            return engine.probes[0].position
+        }
+
+        // A scene that smuggles in a huge subSteps value must behave like the capped value
+        // instead of running millions of substeps on the UI thread.
+        assertEquals(
+            positionAfterOneStep(SimSettings.MAX_SUBSTEPS),
+            positionAfterOneStep(1_000_000),
+        )
     }
 
     @Test

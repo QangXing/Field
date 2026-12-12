@@ -375,7 +375,8 @@ private fun DrawScope.drawPreviewArrows(
         val length = kotlin.math.sqrt(sample.vx * sample.vx + sample.vy * sample.vy)
         if (length < 1e-9) continue
         val strength = (Math.log1p(length) / logMax).coerceIn(0.0, 1.0)
-        val pixelLength = (strength * cell * zoom * 0.5).toFloat().coerceIn(3f, cell.toFloat() * zoom)
+        val pixelLength = (strength * cell * zoom * 0.5).toFloat()
+            .coerceIn(3f, max(3f, cell.toFloat() * zoom))
         val dirX = (sample.vx / length).toFloat()
         val dirY = -(sample.vy / length).toFloat()
         val c = Offset(sx(sample.x), sy(sample.y))

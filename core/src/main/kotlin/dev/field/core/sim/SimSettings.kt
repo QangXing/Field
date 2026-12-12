@@ -32,4 +32,9 @@ data class SimSettings(
     val speed: Double = 1.0,
     val collisions: Boolean = true,
     val gridSnap: Double = 0.5,
-)
+) {
+    companion object {
+        /** Upper bound for [subSteps]; the UI only offers 1–4. */
+        const val MAX_SUBSTEPS: Int = 8
+    }
+}
