@@ -413,7 +413,11 @@ class EditorState(initial: Scene = Defaults.demoScene()) {
         val positions = linePositions(from, to)
         if (active.isBody) {
             val candidates = positions.mapNotNull { makeBody(active, it) }
-            val valid = candidates.filter { validateBody(it) == null }
+            // Validate against the current count, then trim to the remaining capacity so a
+            // drag line cannot push the list past MAX_BODIES (which would make the scene
+            // unsaveable/unloadable and break the launch panel's range math).
+            val room = (MAX_BODIES - bodies.size).coerceAtLeast(0)
+            val valid = candidates.filter { validateBody(it) == null }.take(room)
             if (valid.isEmpty()) {
                 toast(candidates.firstOrNull()?.let { validateBody(it) } ?: "无法放置")
                 return 0
@@ -427,7 +431,10 @@ class EditorState(initial: Scene = Defaults.demoScene()) {
         }
         val candidates = positions.mapNotNull { makeSource(active, it) }
         if (candidates.isEmpty()) return 0
-        val valid = candidates.filter { validate(it) == null }
+        // Same capacity guard for field sources: exceeding MAX_SOURCES here produced a
+        // scene that SceneValidator rejects on load, silently losing the save.
+        val room = (MAX_SOURCES - sources.size).coerceAtLeast(0)
+        val valid = candidates.filter { validate(it) == null }.take(room)
         if (valid.isEmpty()) {
             toast(validate(candidates.first()) ?: "无法放置")
             return 0

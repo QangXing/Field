@@ -187,6 +187,24 @@ class SceneCodecTest {
     }
 
     @Test
+    fun validatorRejectsOutOfRangeSubSteps() {
+        val tooMany = validScene().copy(
+            settings = SimSettings(subSteps = SimSettings.MAX_SUB_STEPS + 1),
+        )
+        assertTrue(
+            SceneValidator.validate(tooMany).any { it.path == "settings.subSteps" },
+        )
+
+        // A hostile/hand-edited import must not reach the fixed-step loop.
+        val huge = validScene().copy(
+            settings = SimSettings(subSteps = Int.MAX_VALUE),
+        )
+        assertTrue(
+            SceneValidator.validate(huge).any { it.path == "settings.subSteps" },
+        )
+    }
+
+    @Test
     fun toEngineBuildsMatchingEngine() {
         val scene = validScene(
             sources = listOf(
