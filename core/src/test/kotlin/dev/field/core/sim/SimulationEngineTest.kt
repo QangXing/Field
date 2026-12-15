@@ -222,6 +222,26 @@ class SimulationEngineTest {
         assertEquals(60.0, engine.probes[0].velocity.length, 1e-9)
     }
 
+    @Test(timeout = 2_000L)
+    fun oversizedSubStepsAreClampedInsteadOfSpinning() {
+        val engine = SimulationEngine(
+            field = FieldModel(emptyList()),
+            bounds = Aabb(-10.0, -10.0, 10.0, 10.0),
+            settings = SimSettings(
+                fixedDt = 0.05,
+                subSteps = Int.MAX_VALUE,
+                collisions = false,
+            ),
+            probes = mutableListOf(Probe(1, Vec2.ZERO, Vec2(2.0, 0.0))),
+        )
+
+        engine.step()
+
+        // The total advance stays one fixed step even though sub-steps are capped.
+        assertEquals(0.1, engine.probes[0].position.x, 1e-9)
+        assertEquals(0.05, engine.time, 1e-12)
+    }
+
     @Test
     fun launchCreatesRequestedProbes() {
         val engine = SimulationEngine(

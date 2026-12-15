@@ -12,6 +12,7 @@ import dev.field.core.math.Aabb
 import dev.field.core.math.Vec2
 import dev.field.core.sim.BodyDef
 import dev.field.core.sim.ProbeDef
+import dev.field.core.sim.SimulationEngine
 
 object SceneValidator {
     private const val MAX_SOURCES = 200
@@ -23,6 +24,7 @@ object SceneValidator {
     private const val MAX_ZONE_SIDE = 20.0
     private const val MIN_EXTENT = 0.5
     private const val MAX_EXTENT = 20.0
+    private const val MAX_CAMERA_ZOOM = 400.0
 
     fun validate(scene: Scene): List<SceneError> {
         val errors = ArrayList<SceneError>()
@@ -68,6 +70,8 @@ object SceneValidator {
         validateNumber(errors, "camera.zoom", scene.camera.zoom)
         if (scene.camera.zoom <= 0.0) {
             errors.add(SceneError("camera.zoom", "必须为正数"))
+        } else if (scene.camera.zoom > MAX_CAMERA_ZOOM) {
+            errors.add(SceneError("camera.zoom", "不得超过 ${MAX_CAMERA_ZOOM.toInt()} px/m"))
         }
 
         return errors
@@ -106,6 +110,14 @@ object SceneValidator {
         }
         if (scene.settings.subSteps < 1) {
             errors.add(SceneError("settings.subSteps", "必须至少为 1"))
+        }
+        if (scene.settings.subSteps > SimulationEngine.MAX_SUBSTEPS) {
+            errors.add(
+                SceneError(
+                    "settings.subSteps",
+                    "不得超过 ${SimulationEngine.MAX_SUBSTEPS}",
+                ),
+            )
         }
     }
 

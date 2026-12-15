@@ -187,6 +187,23 @@ class SceneCodecTest {
     }
 
     @Test
+    fun validatorRejectsDegenerateTimestepAndCameraZoom() {
+        val hugeSubSteps = validScene().copy(
+            settings = SimSettings(fixedDt = 1.0 / 60.0, subSteps = Int.MAX_VALUE),
+        )
+        assertTrue(
+            SceneValidator.validate(hugeSubSteps)
+                .any { it.path == "settings.subSteps" },
+        )
+
+        val hugeZoom = validScene().copy(camera = CameraDef(Vec2.ZERO, 1.0e9))
+        assertTrue(
+            SceneValidator.validate(hugeZoom)
+                .any { it.path == "camera.zoom" },
+        )
+    }
+
+    @Test
     fun toEngineBuildsMatchingEngine() {
         val scene = validScene(
             sources = listOf(
