@@ -168,6 +168,21 @@ class SceneCodecTest {
     }
 
     @Test
+    fun validatorRejectsRunawaySubSteps() {
+        val runaway = validScene().let { base ->
+            base.copy(settings = base.settings.copy(subSteps = 1_000_000_000))
+        }
+        assertTrue(
+            SceneValidator.validate(runaway).any { it.path == "settings.subSteps" },
+        )
+
+        val maxAllowed = validScene().let { base ->
+            base.copy(settings = base.settings.copy(subSteps = 4))
+        }
+        assertTrue(SceneValidator.validate(maxAllowed).isEmpty())
+    }
+
+    @Test
     fun validatorRejectsInvalidBoundsAndNonFiniteNumbers() {
         val badBounds = validScene().copy(
             world = WorldDef(Aabb(5.0, 0.0, -5.0, 10.0)),

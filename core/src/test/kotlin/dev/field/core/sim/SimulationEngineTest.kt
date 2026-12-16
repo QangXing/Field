@@ -29,6 +29,29 @@ class SimulationEngineTest {
     }
 
     @Test
+    fun lorentzForceDirectionMatchesOutOfPlaneFieldSign() {
+        val engine = SimulationEngine(
+            field = FieldModel(listOf(Magnet(1, Vec2.ZERO, 1.0, extent = 10.0))),
+            bounds = Aabb(-20.0, -20.0, 20.0, 20.0),
+            settings = SimSettings(fixedDt = 0.01, subSteps = 1, collisions = false),
+            probes = mutableListOf(Probe(1, Vec2.ZERO, Vec2(1.0, 0.0))),
+            bodies = mutableListOf(
+                Body(1, Vec2(0.0, 1.0), Vec2(1.0, 0.0), mass = 1.0, charge = 1.0),
+            ),
+        )
+        val probe = engine.probes[0]
+
+        // Bz > 0 means the field points out of the screen (world Y is up), so a
+        // positive charge moving along +x must accelerate along -y.
+        val acceleration = engine.accelerationAt(probe, probe.position, probe.velocity)
+        assertEquals(0.0, acceleration.x, 1e-12)
+        assertEquals(-1.0, acceleration.y, 1e-12)
+
+        engine.step()
+        assertTrue(engine.bodies[0].velocity.y < 0.0)
+    }
+
+    @Test
     fun magneticFieldDoesNoWork() {
         val engine = SimulationEngine(
             field = FieldModel(listOf(Magnet(1, Vec2.ZERO, 10.0, 0.0))),

@@ -191,9 +191,9 @@ class SimulationEngine(
 
         val e = sampleScratch.electric
         val bz = sampleScratch.magneticBz
-        var ax = qOverM * e.x + qOverM * bz * -velocity.y +
+        var ax = qOverM * e.x + qOverM * bz * velocity.y +
             sampleScratch.gravity.x + sampleScratch.uniform.x
-        var ay = qOverM * e.y + qOverM * bz * velocity.x +
+        var ay = qOverM * e.y + qOverM * bz * -velocity.x +
             sampleScratch.gravity.y + sampleScratch.uniform.y
 
         val rx = velocity.x - sampleScratch.wind.x
@@ -215,9 +215,9 @@ class SimulationEngine(
 
         val e = sampleScratch.electric
         val bz = sampleScratch.magneticBz
-        var ax = qOverM * e.x + qOverM * bz * -velocity.y +
+        var ax = qOverM * e.x + qOverM * bz * velocity.y +
             sampleScratch.gravity.x + sampleScratch.uniform.x
-        var ay = qOverM * e.y + qOverM * bz * velocity.x +
+        var ay = qOverM * e.y + qOverM * bz * -velocity.x +
             sampleScratch.gravity.y + sampleScratch.uniform.y
 
         val rx = velocity.x - sampleScratch.wind.x
