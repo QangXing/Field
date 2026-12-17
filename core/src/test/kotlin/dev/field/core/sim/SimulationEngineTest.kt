@@ -223,6 +223,29 @@ class SimulationEngineTest {
     }
 
     @Test
+    fun excessiveSubStepsAreClamped() {
+        fun positionAfterOneStep(subSteps: Int): Vec2 {
+            val engine = SimulationEngine(
+                field = FieldModel(
+                    listOf(
+                        GravityZone(1, Vec2(-5.0, -5.0), Vec2(5.0, 5.0), Vec2(0.0, -1.0)),
+                    ),
+                ),
+                bounds = Aabb(-10.0, -10.0, 10.0, 10.0),
+                settings = SimSettings(fixedDt = 0.01, subSteps = subSteps, collisions = false),
+                probes = mutableListOf(Probe(1, Vec2.ZERO, Vec2.ZERO)),
+            )
+            engine.step()
+            return engine.probes[0].position
+        }
+
+        val clamped = positionAfterOneStep(SimSettings.MAX_SUB_STEPS)
+        val oversized = positionAfterOneStep(Int.MAX_VALUE)
+        assertEquals(clamped.x, oversized.x, 1e-12)
+        assertEquals(clamped.y, oversized.y, 1e-12)
+    }
+
+    @Test
     fun launchCreatesRequestedProbes() {
         val engine = SimulationEngine(
             field = FieldModel(emptyList()),

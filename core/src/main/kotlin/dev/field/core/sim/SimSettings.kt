@@ -32,4 +32,12 @@ data class SimSettings(
     val speed: Double = 1.0,
     val collisions: Boolean = true,
     val gridSnap: Double = 0.5,
-)
+) {
+    companion object {
+        /**
+         * Largest accepted [subSteps] value. The editor only offers 1..4; the cap keeps
+         * an imported scene from turning a single physics step into a huge loop.
+         */
+        const val MAX_SUB_STEPS: Int = 4
+    }
+}
