@@ -222,6 +222,22 @@ class SimulationEngineTest {
         assertEquals(60.0, engine.probes[0].velocity.length, 1e-9)
     }
 
+    @Test(timeout = 2_000)
+    fun absurdSubStepCountIsCappedInsteadOfHanging() {
+        val engine = SimulationEngine(
+            field = FieldModel(emptyList()),
+            bounds = Aabb(-10.0, -10.0, 10.0, 10.0),
+            settings = SimSettings(fixedDt = 0.1, subSteps = Int.MAX_VALUE, collisions = false),
+            probes = mutableListOf(Probe(1, Vec2.ZERO, Vec2(2.0, 0.0))),
+        )
+
+        engine.step()
+
+        // The whole fixed step is still integrated, just with a bounded substep count.
+        assertEquals(0.1, engine.time, 1e-12)
+        assertEquals(0.2, engine.probes[0].position.x, 1e-9)
+    }
+
     @Test
     fun launchCreatesRequestedProbes() {
         val engine = SimulationEngine(

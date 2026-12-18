@@ -187,6 +187,30 @@ class SceneCodecTest {
     }
 
     @Test
+    fun validatorRejectsTimingSettingsThatWouldStallTheSimulation() {
+        val hugeSubSteps = validScene().copy(
+            settings = validScene().settings.copy(subSteps = 1_000_000_000),
+        )
+        assertTrue(
+            SceneValidator.validate(hugeSubSteps).any { it.path == "settings.subSteps" },
+        )
+
+        val hugeFixedDt = validScene().copy(
+            settings = validScene().settings.copy(fixedDt = 60.0),
+        )
+        assertTrue(
+            SceneValidator.validate(hugeFixedDt).any { it.path == "settings.fixedDt" },
+        )
+
+        val frozenSpeed = validScene().copy(
+            settings = validScene().settings.copy(speed = 0.0),
+        )
+        assertTrue(
+            SceneValidator.validate(frozenSpeed).any { it.path == "settings.speed" },
+        )
+    }
+
+    @Test
     fun toEngineBuildsMatchingEngine() {
         val scene = validScene(
             sources = listOf(

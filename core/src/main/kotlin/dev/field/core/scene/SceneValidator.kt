@@ -12,6 +12,7 @@ import dev.field.core.math.Aabb
 import dev.field.core.math.Vec2
 import dev.field.core.sim.BodyDef
 import dev.field.core.sim.ProbeDef
+import dev.field.core.sim.SimulationEngine
 
 object SceneValidator {
     private const val MAX_SOURCES = 200
@@ -23,6 +24,10 @@ object SceneValidator {
     private const val MAX_ZONE_SIDE = 20.0
     private const val MIN_EXTENT = 0.5
     private const val MAX_EXTENT = 20.0
+    private const val MIN_FIXED_DT = 1.0 / 480.0
+    private const val MAX_FIXED_DT = 0.25
+    private const val MIN_SPEED = 0.05
+    private const val MAX_SPEED = 16.0
 
     fun validate(scene: Scene): List<SceneError> {
         val errors = ArrayList<SceneError>()
@@ -103,9 +108,23 @@ object SceneValidator {
         validateNumber(errors, "settings.gridSnap", scene.settings.gridSnap)
         if (!(scene.settings.fixedDt > 0.0)) {
             errors.add(SceneError("settings.fixedDt", "必须为正数"))
+        } else if (scene.settings.fixedDt < MIN_FIXED_DT || scene.settings.fixedDt > MAX_FIXED_DT) {
+            errors.add(
+                SceneError("settings.fixedDt", "必须在 1/480..0.25 s 之间"),
+            )
         }
-        if (scene.settings.subSteps < 1) {
-            errors.add(SceneError("settings.subSteps", "必须至少为 1"))
+        if (scene.settings.subSteps < 1 ||
+            scene.settings.subSteps > SimulationEngine.MAX_SUB_STEPS
+        ) {
+            errors.add(
+                SceneError(
+                    "settings.subSteps",
+                    "必须在 1..${SimulationEngine.MAX_SUB_STEPS} 之间",
+                ),
+            )
+        }
+        if (!(scene.settings.speed >= MIN_SPEED) || scene.settings.speed > MAX_SPEED) {
+            errors.add(SceneError("settings.speed", "必须在 $MIN_SPEED..$MAX_SPEED 之间"))
         }
     }
 

@@ -46,7 +46,7 @@ class SimulationEngine(
             return StepStats(System.nanoTime() - started, 0, probes.size)
         }
 
-        val steps = settings.subSteps.coerceAtLeast(1)
+        val steps = settings.subSteps.coerceIn(1, MAX_SUB_STEPS)
         val h = dt / steps
         var contacts = 0
 
@@ -838,6 +838,13 @@ class SimulationEngine(
     companion object {
         const val MAX_SPEED: Double = 60.0
         const val BODY_MAX_SPEED: Double = 25.0
+
+        /**
+         * Hard cap on substeps per [step]. Guards the frame loop against scenes whose
+         * `subSteps` slipped past validation (or were built programmatically), which
+         * would otherwise spin for an unbounded number of iterations on the UI thread.
+         */
+        const val MAX_SUB_STEPS: Int = 8
         const val RESTITUTION: Double = 0.2
         const val OPEN_MARGIN: Double = 0.5
         const val TRAIL_MAX_POINTS: Int = 32
