@@ -222,6 +222,26 @@ class SimulationEngineTest {
         assertEquals(60.0, engine.probes[0].velocity.length, 1e-9)
     }
 
+    @Test(timeout = 2_000L)
+    fun oversizedSubStepsAreClampedInsteadOfSpinning() {
+        fun stepOnce(subSteps: Int): Probe {
+            val engine = SimulationEngine(
+                field = FieldModel(emptyList()),
+                bounds = Aabb(-10.0, -10.0, 10.0, 10.0),
+                settings = SimSettings(fixedDt = 0.05, subSteps = subSteps, collisions = false),
+                probes = mutableListOf(Probe(1, Vec2.ZERO, Vec2(2.0, 0.0))),
+            )
+            engine.step()
+            return engine.probes[0]
+        }
+
+        val capped = stepOnce(SimSettings.MAX_SUBSTEPS)
+        val oversized = stepOnce(Int.MAX_VALUE)
+
+        assertEquals(capped.position.x, oversized.position.x, 1e-12)
+        assertEquals(capped.velocity.x, oversized.velocity.x, 1e-12)
+    }
+
     @Test
     fun launchCreatesRequestedProbes() {
         val engine = SimulationEngine(
