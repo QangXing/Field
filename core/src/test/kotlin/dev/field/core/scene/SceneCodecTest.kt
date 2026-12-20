@@ -187,6 +187,29 @@ class SceneCodecTest {
     }
 
     @Test
+    fun validatorRejectsUnboundedSubSteps() {
+        // SimulationEngine.step repeats once per sub-step, so an imported scene with a
+        // huge count would turn a single frame into a multi-billion-iteration busy loop.
+        val scene = validScene().copy(
+            settings = validScene().settings.copy(subSteps = 1_000_000),
+        )
+
+        assertTrue(
+            SceneValidator.validate(scene)
+                .any { it.path == "settings.subSteps" },
+        )
+    }
+
+    @Test
+    fun validatorAcceptsMaximumSubSteps() {
+        val scene = validScene().copy(
+            settings = validScene().settings.copy(subSteps = SimSettings.MAX_SUBSTEPS),
+        )
+
+        assertTrue(SceneValidator.validate(scene).isEmpty())
+    }
+
+    @Test
     fun toEngineBuildsMatchingEngine() {
         val scene = validScene(
             sources = listOf(

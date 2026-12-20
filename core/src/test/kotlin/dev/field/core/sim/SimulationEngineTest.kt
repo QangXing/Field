@@ -222,6 +222,27 @@ class SimulationEngineTest {
         assertEquals(60.0, engine.probes[0].velocity.length, 1e-9)
     }
 
+    @Test(timeout = 2_000L)
+    fun excessiveSubStepsAreClampedInsteadOfSpinning() {
+        val engine = SimulationEngine(
+            field = FieldModel(emptyList()),
+            bounds = Aabb(-10.0, -10.0, 10.0, 10.0),
+            settings = SimSettings(
+                fixedDt = 0.05,
+                subSteps = Int.MAX_VALUE,
+                collisions = false,
+            ),
+            probes = mutableListOf(Probe(1, Vec2.ZERO, Vec2(2.0, 0.0))),
+        )
+
+        engine.step()
+
+        // The fixed step still advances by exactly one dt; only the sub-step
+        // count is bounded, so the loop cannot run for billions of iterations.
+        assertEquals(0.05, engine.time, 1e-12)
+        assertEquals(0.1, engine.probes[0].position.x, 1e-9)
+    }
+
     @Test
     fun launchCreatesRequestedProbes() {
         val engine = SimulationEngine(

@@ -46,7 +46,9 @@ class SimulationEngine(
             return StepStats(System.nanoTime() - started, 0, probes.size)
         }
 
-        val steps = settings.subSteps.coerceAtLeast(1)
+        // Imported or programmatically built scenes may carry an arbitrary
+        // sub-step count; cap it so one step cannot become a busy loop.
+        val steps = settings.subSteps.coerceIn(SimSettings.MIN_SUBSTEPS, SimSettings.MAX_SUBSTEPS)
         val h = dt / steps
         var contacts = 0
 

@@ -32,4 +32,14 @@ data class SimSettings(
     val speed: Double = 1.0,
     val collisions: Boolean = true,
     val gridSnap: Double = 0.5,
-)
+) {
+    companion object {
+        /**
+         * Allowed sub-step range. Each simulation step repeats the full physics
+         * pass [subSteps] times, so an imported value outside this range would
+         * turn a single frame into an unbounded busy loop.
+         */
+        const val MIN_SUBSTEPS: Int = 1
+        const val MAX_SUBSTEPS: Int = 4
+    }
+}
