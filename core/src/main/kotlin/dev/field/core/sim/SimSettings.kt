@@ -32,4 +32,15 @@ data class SimSettings(
     val speed: Double = 1.0,
     val collisions: Boolean = true,
     val gridSnap: Double = 0.5,
-)
+) {
+    companion object {
+        /**
+         * Documented upper bound for fixed-step sub-stepping (DESIGN §5.3).
+         *
+         * The value ends up directly in `SimulationEngine.step`'s sub-step loop, so it must
+         * never be taken from untrusted scene JSON without a bound: a huge value turns one
+         * frame into billions of physics iterations and freezes the UI thread.
+         */
+        const val MAX_SUB_STEPS: Int = 4
+    }
+}

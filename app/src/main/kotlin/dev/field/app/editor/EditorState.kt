@@ -413,7 +413,10 @@ class EditorState(initial: Scene = Defaults.demoScene()) {
         val positions = linePositions(from, to)
         if (active.isBody) {
             val candidates = positions.mapNotNull { makeBody(active, it) }
-            val valid = candidates.filter { validateBody(it) == null }
+            // Validate sees the pre-placement list, so a single drag could otherwise push
+            // the world past MAX_BODIES and persist a scene the validator then rejects.
+            val room = (MAX_BODIES - bodies.size).coerceAtLeast(0)
+            val valid = candidates.filter { validateBody(it) == null }.take(room)
             if (valid.isEmpty()) {
                 toast(candidates.firstOrNull()?.let { validateBody(it) } ?: "无法放置")
                 return 0
@@ -427,7 +430,10 @@ class EditorState(initial: Scene = Defaults.demoScene()) {
         }
         val candidates = positions.mapNotNull { makeSource(active, it) }
         if (candidates.isEmpty()) return 0
-        val valid = candidates.filter { validate(it) == null }
+        // Same capacity guard as above: keep the stored scene inside SceneValidator's limits
+        // so a drag-placed batch can never write an unloadable save.
+        val room = (MAX_SOURCES - sources.size).coerceAtLeast(0)
+        val valid = candidates.filter { validate(it) == null }.take(room)
         if (valid.isEmpty()) {
             toast(validate(candidates.first()) ?: "无法放置")
             return 0
